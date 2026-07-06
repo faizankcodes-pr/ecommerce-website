@@ -1,0 +1,47 @@
+{% extends 'store/base.html' %}
+{% block title %}All Products - ShopEase{% endblock %}
+
+{% block content %}
+
+<div class="listing-header">
+    <h1>All Products</h1>
+
+    <form method="get" class="filter-bar">
+        <input type="text" name="q" placeholder="Search products..." value="{{ query }}">
+        <select name="category" onchange="this.form.submit()">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-secondary">Search</button>
+    </form>
+</div>
+
+{% if products %}
+    <div class="product-grid">
+        {% for product in products %}
+            <div class="product-card">
+                <a href="{% url 'product_detail' product.pk %}">
+                    <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-img">
+                </a>
+                <div class="product-info">
+                    <h3>{{ product.name }}</h3>
+                    <p class="price">${{ product.price }}</p>
+                    <div class="card-actions">
+                        <a href="{% url 'product_detail' product.pk %}" class="btn btn-secondary">View Details</a>
+                        <form method="post" action="{% url 'cart_add' product.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'product_list' %}">
+                            <button type="submit" class="btn btn-primary">Add to Cart</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p>No products found.</p>
+{% endif %}
+
+{% endblock %}
